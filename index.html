@@ -79,6 +79,14 @@ h1{
 .hint{position:fixed;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));text-align:center;font-size:.9rem;color:var(--soft);opacity:.85;pointer-events:none;animation:pulse 2.6s ease-in-out infinite}
 @keyframes up{from{opacity:.25;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes pulse{0%,100%{opacity:.45}50%{opacity:.95}}
+main{text-shadow:0 2px 6px #000}
+.anio{text-shadow:none}
+main::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 75% 48% at 50% 50%,rgba(3,6,22,.72),rgba(3,6,22,0) 100%)}
+.para,.y{color:#fff;font-weight:800}
+.para{font-size:1.3rem}
+.deseo{color:#fff;font-weight:800;font-size:clamp(1.2rem,5.2vw,1.5rem)}
+.hint{left:14px;right:14px;margin:0 auto;max-width:420px;padding:12px 16px;border-radius:999px;background:var(--gold);color:#1a1033;font-size:1.1rem;font-weight:800;opacity:1;animation:latido 1.6s ease-in-out infinite;box-shadow:0 0 22px rgba(255,211,107,.7)}
+@keyframes latido{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 </style>
 <main>
   <div class="para" id="para"></div>
@@ -88,7 +96,7 @@ h1{
   <p class="deseo">Que Dios llene de salud, paz y alegría a su familia, y que cada sueño se cumpla este nuevo año.</p>
   <p class="de" id="de"></p>
 </main>
-<div class="hint">Toque la pantalla para lanzar más fuegos artificiales</div>
+<div class="hint" id="hint">👆 Toque la pantalla: música y totes</div>
 
 <script>
 (function(){
@@ -113,6 +121,62 @@ h1{
     s.style.animationDelay=(Math.random()*3)+"s";
     s.style.animationDuration=(2+Math.random()*3)+"s";
     st.appendChild(s);
+  }
+
+  /* Sonido: se crea en el teléfono, sin archivos. Arranca con el primer toque. */
+  var ac=null,salida,ruido,sigNota=0,iNota=0;
+  /* Jingle Bells (1857): [nota en Hz, duración en tiempos] */
+  var C=523.25,D=587.33,E=659.25,F=698.46,G=783.99;
+  var MELODIA=[[E,1],[E,1],[E,2],[E,1],[E,1],[E,2],[E,1],[G,1],[C,1.5],[D,.5],[E,4],
+    [F,1],[F,1],[F,1.5],[F,.5],[F,1],[E,1],[E,1],[E,.5],[E,.5],[E,1],[D,1],[D,1],[E,1],[D,2],[G,2],
+    [E,1],[E,1],[E,2],[E,1],[E,1],[E,2],[E,1],[G,1],[C,1.5],[D,.5],[E,4],
+    [F,1],[F,1],[F,1.5],[F,.5],[F,1],[E,1],[E,1],[E,.5],[E,.5],[G,1],[G,1],[F,1],[D,1],[C,4]];
+  function iniciarSonido(){
+    var A=window.AudioContext||window.webkitAudioContext;
+    if(!A)return;
+    if(ac){if(ac.state!=="running")ac.resume();return}
+    ac=new A();ac.resume();
+    salida=ac.createDynamicsCompressor();salida.connect(ac.destination);
+    ruido=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);
+    var d=ruido.getChannelData(0),k;
+    for(k=0;k<d.length;k++)d[k]=Math.random()*2-1;
+    sigNota=ac.currentTime+0.1;
+    setInterval(musica,100);musica();
+  }
+  function tono(f,t,dur,vol,tipo){
+    var o=ac.createOscillator(),g=ac.createGain();
+    o.type=tipo;o.frequency.value=f;
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(vol,t+0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g);g.connect(salida);o.start(t);o.stop(t+dur+0.02);
+  }
+  function musica(){
+    if(document.hidden||ac.state!=="running")return;
+    if(sigNota<ac.currentTime)sigNota=ac.currentTime+0.05;
+    while(sigNota<ac.currentTime+0.4){
+      var n=MELODIA[iNota],dur=n[1]*0.24;
+      tono(n[0],sigNota,dur*0.95,0.16,"triangle");
+      tono(n[0]*2,sigNota,dur*0.6,0.04,"sine");
+      sigNota+=dur;iNota=(iNota+1)%MELODIA.length;
+      if(!iNota)sigNota+=0.8;
+    }
+  }
+  function golpe(t,dur,vol,filtro,f){
+    var src=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();
+    src.buffer=ruido;fl.type=filtro;fl.frequency.value=f;
+    g.gain.setValueAtTime(vol,t);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    src.connect(fl);fl.connect(g);g.connect(salida);
+    src.start(t,Math.random()*0.4,dur);
+  }
+  /* Tote: estallido grave y luego chisporroteo */
+  function tote(){
+    if(!ac||ac.state!=="running"||document.hidden)return;
+    var t=ac.currentTime,k;
+    golpe(t,0.5,0.9,"lowpass",900);
+    golpe(t,0.08,0.6,"highpass",1500);
+    for(k=0;k<14;k++)golpe(t+0.12+Math.random()*0.5,0.03,0.22,"highpass",3000);
   }
 
   /* Fuegos artificiales */
@@ -141,6 +205,7 @@ h1{
   }
 
   function estallar(px,py,col){
+    tote();
     var forma=Math.random(),n=Math.round(rnd(70,120)),a,v,k,col2=pick(COLORES);
     if(W<500)n=Math.round(n*0.75);
     for(k=0;k<n;k++){
@@ -188,9 +253,19 @@ h1{
     if(!document.hidden)requestAnimationFrame(cuadro);
   }
 
-  document.addEventListener("visibilitychange",function(){if(!document.hidden)requestAnimationFrame(cuadro)});
+  document.addEventListener("visibilitychange",function(){
+    if(!document.hidden)requestAnimationFrame(cuadro);
+    if(ac){if(document.hidden)ac.suspend();else ac.resume()}
+  });
 
   /* Al tocar: estalla justo donde toca y sale otro cohete */
+  /* "click" es un gesto que todos los teléfonos aceptan para activar el sonido */
+  addEventListener("click",function(){
+    var primero=!ac;
+    iniciarSonido();
+    if(primero&&ac)setTimeout(tote,120);
+    document.getElementById("hint").textContent="👆 Toque otra vez para más totes";
+  });
   addEventListener("pointerdown",function(e){
     estallar(e.clientX,e.clientY,pick(COLORES));
     lanzar(null,null);
