@@ -18,17 +18,17 @@ body{background:radial-gradient(ellipse at 50% 120%,#1b1f4d 0%,#0a0d2c 45%,#0507
 #fx{z-index:1}
 .star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.7;animation:tw 3s infinite ease-in-out}
 @keyframes tw{0%,100%{opacity:.15}50%{opacity:.95}}
-#top{position:fixed;top:0;left:0;right:0;z-index:3;text-align:center;padding:calc(env(safe-area-inset-top) + 18px) 16px 0;pointer-events:none}
+#top{transition:opacity .3s;position:fixed;top:0;left:0;right:0;z-index:3;text-align:center;padding:calc(env(safe-area-inset-top) + 2px) 16px 0;pointer-events:none}
 #top h1{margin:0;font-family:'Great Vibes',cursive;font-weight:400;font-size:clamp(46px,13vw,88px);line-height:1.05;color:#fff;text-shadow:0 0 18px rgba(255,200,90,.6),0 0 40px rgba(255,150,40,.35)}
 #top .y{font-family:'Great Vibes',cursive;font-size:clamp(42px,12vw,72px);color:#ffcf5c;text-shadow:0 0 16px rgba(255,190,60,.7);line-height:1}
-#top .de{margin:6px 0 0;font-size:17px;letter-spacing:.1em;text-transform:uppercase;color:#c9cdf5}
-.bub{position:fixed;left:0;top:0;z-index:2;width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Great Vibes',cursive;font-size:54px;line-height:1;color:#ffe7a3;cursor:pointer;user-select:none;-webkit-user-select:none;
+#top .de{margin:8px 0 0;font-family:'Great Vibes',cursive;font-size:clamp(36px,10vw,58px);line-height:1.15;color:#ffe7a3;text-shadow:0 0 14px rgba(255,190,60,.7)}
+.bub{position:fixed;left:0;top:0;z-index:2;width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Great Vibes',cursive;font-size:46px;line-height:1;color:#ffe7a3;cursor:pointer;user-select:none;-webkit-user-select:none;
 background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.35),rgba(255,200,90,.14) 55%,rgba(255,160,40,.08));border:1px solid rgba(255,214,120,.55);box-shadow:0 0 18px rgba(255,190,70,.35),inset 0 0 12px rgba(255,255,255,.12);will-change:transform;touch-action:manipulation}
 .bub:active{filter:brightness(1.8)}
 #nombre{position:fixed;left:0;right:0;top:50%;z-index:4;text-align:center;pointer-events:none;transform:translateY(-50%);padding:0 12px}
 #nombre .f{display:block;font-size:19px;letter-spacing:.16em;text-transform:uppercase;color:#ffe7a3;opacity:0;margin-bottom:2px}
 #nombre .n{display:block;font-family:'Great Vibes',cursive;font-size:clamp(68px,23vw,150px);line-height:1.05;color:#fff;opacity:0;text-shadow:0 0 22px rgba(255,200,90,.9),0 0 55px rgba(255,140,30,.6);word-break:break-word}
-#pie{position:fixed;bottom:0;left:0;right:0;z-index:3;text-align:center;padding:0 58px calc(env(safe-area-inset-bottom) + 12px);pointer-events:none}
+#pie{position:fixed;bottom:0;left:0;right:0;z-index:3;text-align:center;padding:0 58px calc(env(safe-area-inset-bottom) + 3px);pointer-events:none}
 #pie .h{font-size:24px;font-weight:600;color:#fff;margin-bottom:6px}
 #pie .c{font-size:16px;color:#ffe7a3}
 #pie .c b{display:block;font-weight:600;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#fff;margin-top:1px}
@@ -63,10 +63,12 @@ background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.35),rgba(255,200,
 // ====== NOMBRES DE LA FAMILIA (se agrupan solos por su inicial) ======
 var NOMBRES=["Roman","Carmen","Oswaldo","Nubia","Kate","Tornan","Gabriel","Patricia","Diego","Estiben","Nilsa","Rodrigo","Yelsin","Paola","Juliana","Sandra","Yerson","Santy","Lauren","Yeferson","Luz Dary","Jair","Nicolás","Samuel","Víctor","Vicky","Huiny","Kevin","Maye","Janeth","Custodio","Angie","Danitza","Yair","Floria","Johnson","Brandon","Sofía","Sarita"];
 
-function inicial(n){return n.charAt(0).toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
+function inicial(n){if(n.charAt(0).toUpperCase()==="Ñ")return "Ñ";return n.charAt(0).toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
 var grupos={}, orden=[];
 NOMBRES.forEach(function(n){var k=inicial(n);if(!grupos[k]){grupos[k]=[];orden.push(k);}grupos[k].push(n);});
-orden.sort();
+// abecedario completo, tengan o no nombres
+orden="ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split("");
+orden.forEach(function(k){if(!grupos[k])grupos[k]=[];});
 var turno={};
 
 // ====== Estrellas ======
@@ -157,12 +159,17 @@ function totes(x,y){
 }
 
 // ====== Nombre en pantalla ======
-var nm=document.getElementById("nm"),fz=document.querySelector("#nombre .f"),anims=[];
+var nm=document.getElementById("nm"),fz=document.querySelector("#nombre .f"),anims=[],enCentro=false,tmo=null;
 function mostrar(texto){
   nm.textContent=texto;
+  nm.style.display="inline-block";nm.style.fontSize="";
+  var libre=innerWidth-180,ancho=nm.offsetWidth*1.12,base=parseFloat(getComputedStyle(nm).fontSize);
+  if(ancho>libre){nm.style.fontSize=Math.floor(base*libre/ancho)+"px";}
+  enCentro=true;
+  clearTimeout(tmo);tmo=setTimeout(function(){enCentro=false;},2800);
   anims.forEach(function(x){x.cancel();});
   anims=[
-    nm.animate([{opacity:1,transform:"scale(.5)"},{opacity:1,transform:"scale(1)",offset:.35},{opacity:1,transform:"scale(1.1)",offset:.65},{opacity:0,transform:"scale(1.5)"}],{duration:2800,easing:"ease-out",fill:"both"}),
+    nm.animate([{opacity:1,transform:"scale(.5)"},{opacity:1,transform:"scale(1)",offset:.35},{opacity:1,transform:"scale(1.1)",offset:.65},{opacity:0,transform:"scale(1.12)"}],{duration:2800,easing:"ease-out",fill:"both"}),
     fz.animate([{opacity:1},{opacity:1,offset:.65},{opacity:0}],{duration:2800,fill:"both"})
   ];
 }
@@ -182,18 +189,18 @@ btn.addEventListener("click",function(e){
 });
 
 // ====== Letras flotando ======
-var burbujas=[],TAM=76;
+var burbujas=[],TAM=62;
 function crearLetras(){
   orden.forEach(function(k){
     var el=document.createElement("div");el.className="bub";el.textContent=k;el.setAttribute("role","button");el.setAttribute("aria-label","Letra "+k);
     document.body.appendChild(el);
     var yMin=Math.min(H*.30,230),yMax=H-130;
-    var b={el:el,x:10+Math.random()*(W-TAM-20),y:yMin+Math.random()*Math.max(60,(yMax-yMin-TAM)),vx:(Math.random()<.5?-1:1)*(.25+Math.random()*.45),vy:(Math.random()<.5?-1:1)*(.2+Math.random()*.4),ph:Math.random()*6.28};
+    var b={el:el,x:10+Math.random()*(W-TAM-20),y:yMin+Math.random()*Math.max(60,(yMax-yMin-TAM)),vx:(Math.random()<.5?-1:1)*(.25+Math.random()*.45),vy:(Math.random()<.5?-1:1)*(.2+Math.random()*.4),ph:Math.random()*6.28,k:1};
     burbujas.push(b);
     el.addEventListener("pointerdown",function(ev){
       ev.stopPropagation();ev.preventDefault();
       var lista=grupos[k];turno[k]=(turno[k]||0);
-      var nombre=lista[turno[k]%lista.length];turno[k]++;
+      var nombre=lista.length?lista[turno[k]%lista.length]:"¡Feliz Año!";turno[k]++;
       mostrar(nombre);
       var r=el.getBoundingClientRect();
       var px=r.left+r.width/2,py=r.top+r.height/2;
@@ -203,16 +210,28 @@ function crearLetras(){
   });
 }
 function mover(t){
-  for(var i=0;i<burbujas.length;i++){
+  var n=burbujas.length,mitad=Math.ceil(n/2);
+  // las letras solo se mueven entre el encabezado y el pie
+  var T=document.getElementById("top").getBoundingClientRect().bottom+4;
+  var B=document.getElementById("pie").getBoundingClientRect().top-4;
+  var porCol=Math.ceil(mitad/2),alto=Math.min(60,(B-T)/porCol),k=Math.min(.68,(alto-2)/TAM),paso=TAM*k+1;
+  for(var i=0;i<n;i++){
     var b=burbujas[i];
-    b.x+=b.vx;b.y+=b.vy;
-    if(b.x<4){b.x=4;b.vx=Math.abs(b.vx);}
-    if(b.x>W-TAM-4){b.x=W-TAM-4;b.vx=-Math.abs(b.vx);}
-    var ymin=Math.min(H*.30,230),ymax=H-130-TAM;
-    if(b.y<ymin){b.y=ymin;b.vy=Math.abs(b.vy);}
-    if(b.y>ymax){b.y=ymax;b.vy=-Math.abs(b.vy);}
-    var bal=Math.sin(t/900+b.ph)*5;
-    b.el.style.transform="translate("+b.x.toFixed(1)+"px,"+(b.y+bal).toFixed(1)+"px)";
+    b.k+=((enCentro?k:1)-b.k)*.14;
+    if(enCentro){
+      var izq=i<mitad,j=izq?i:i-mitad,col=j%2,fila=Math.floor(j/2);
+      var cxx=izq?TAM*k/2+2+col*paso:W-TAM*k/2-2-col*paso;
+      var tx=cxx-TAM/2+Math.sin(t/500+b.ph)*2;
+      var ty=T+(B-T-porCol*alto)/2+alto*(fila+.5)-TAM/2;
+      b.x+=(tx-b.x)*.14;b.y+=(ty-b.y)*.14;
+    }else{
+      b.x+=b.vx;b.y+=b.vy;
+      if(b.x<4){b.vx=Math.abs(b.vx);b.x+=2;}
+      if(b.x>W-TAM-4){b.vx=-Math.abs(b.vx);b.x-=2;}
+      if(b.y<T){b.vy=Math.abs(b.vy);b.y=T;}
+      if(b.y>B-TAM){b.vy=-Math.abs(b.vy);b.y=B-TAM;}
+    }
+    b.el.style.transform="translate("+b.x.toFixed(1)+"px,"+b.y.toFixed(1)+"px) scale("+b.k.toFixed(3)+")";
   }
   requestAnimationFrame(mover);
 }
