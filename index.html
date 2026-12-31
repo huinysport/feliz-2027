@@ -28,10 +28,6 @@ background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.35),rgba(255,200,
 #nombre{position:fixed;left:0;right:0;top:50%;z-index:4;text-align:center;pointer-events:none;transform:translateY(-50%);padding:0 12px}
 #nombre .f{display:block;font-size:19px;letter-spacing:.16em;text-transform:uppercase;color:#ffe7a3;opacity:0;margin-bottom:2px}
 #nombre .n{display:block;font-family:'Great Vibes',cursive;font-size:clamp(68px,23vw,150px);line-height:1.05;color:#fff;opacity:0;text-shadow:0 0 22px rgba(255,200,90,.9),0 0 55px rgba(255,140,30,.6);word-break:break-word}
-#nombre.show .n{animation:pop 2.8s ease both}
-#nombre.show .f{animation:pop2 2.8s ease both}
-@keyframes pop{0%{opacity:0;transform:scale(.4)}12%{opacity:1;transform:scale(1.12)}22%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1.05)}}
-@keyframes pop2{0%{opacity:0}15%{opacity:.95}80%{opacity:.95}100%{opacity:0}}
 #pie{position:fixed;bottom:0;left:0;right:0;z-index:3;text-align:center;padding:0 58px calc(env(safe-area-inset-bottom) + 12px);pointer-events:none}
 #pie .h{font-size:24px;font-weight:600;color:#fff;margin-bottom:6px}
 #pie .c{font-size:16px;color:#ffe7a3}
@@ -132,24 +128,43 @@ function pum(cuando,fuerza){
   src.buffer=buf;src.playbackRate.value=.7+Math.random()*.8;g.gain.value=fuerza;
   src.connect(g);g.connect(ac.destination);src.start(ac.currentTime+cuando);
 }
+function silbido(){
+  if(!ac)return;
+  var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+  o.frequency.setValueAtTime(500,t);o.frequency.exponentialRampToValueAtTime(2200,t+.4);
+  g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.42);
+  o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.45);
+}
+function estallar(x,y,ms,n,ancho){
+  setTimeout(function(){burst(x+(Math.random()-.5)*ancho,y+(Math.random()-.5)*ancho,reduce?10:n);},ms);
+}
+var tipo=0;
 function totes(x,y){
   if(AC){if(!ac)ac=new AC();if(ac.state==="suspended")ac.resume();}
-  burst(x,y,reduce?30:90);pum(0,.9);
-  var n=reduce?4:12;
-  for(var i=1;i<=n;i++){
-    var t=i*.07+Math.random()*.04;
-    pum(t,.35+Math.random()*.5);
-    setTimeout(function(){burst(x+(Math.random()-.5)*130,y+(Math.random()-.5)*130,reduce?8:18);},t*1000);
+  var i,q=tipo++%4;
+  if(q===0){ // traqueteo
+    for(i=0;i<(reduce?4:14);i++){pum(i*.07,.4+Math.random()*.5);estallar(x,y,i*70,18,130);}
+  }else if(q===1){ // silbador y bombazo
+    silbido();
+    for(i=0;i<5;i++){pum(.42+i*.012,1);}
+    estallar(W/2,H*.3,420,130,0);estallar(W/2,H*.3,480,90,60);
+  }else if(q===2){ // tres cañonazos
+    for(i=0;i<3;i++){pum(i*.3,1);pum(i*.3+.015,1);estallar(W*(.2+i*.3),H*(.3+Math.random()*.3),i*300,80,0);}
+  }else{ // chispitas
+    for(i=0;i<(reduce?8:30);i++){pum(i*.03+Math.random()*.02,.15+Math.random()*.25);estallar(x,y,i*30,10,240);}
   }
   if(navigator.vibrate)navigator.vibrate([40,30,30,30,60]);
 }
 
 // ====== Nombre en pantalla ======
-var nmBox=document.getElementById("nombre"),nm=document.getElementById("nm"),tmo=null;
+var nm=document.getElementById("nm"),fz=document.querySelector("#nombre .f"),anims=[];
 function mostrar(texto){
   nm.textContent=texto;
-  nmBox.classList.remove("show");void nmBox.offsetWidth;nmBox.classList.add("show");
-  clearTimeout(tmo);tmo=setTimeout(function(){nmBox.classList.remove("show");},2900);
+  anims.forEach(function(x){x.cancel();});
+  anims=[
+    nm.animate([{opacity:1,transform:"scale(.5)"},{opacity:1,transform:"scale(1)",offset:.35},{opacity:1,transform:"scale(1.1)",offset:.65},{opacity:0,transform:"scale(1.5)"}],{duration:2800,easing:"ease-out",fill:"both"}),
+    fz.animate([{opacity:1},{opacity:1,offset:.65},{opacity:0}],{duration:2800,fill:"both"})
+  ];
 }
 
 // ====== Música (solo si existe cancion.mp3 junto a esta página) ======
@@ -181,7 +196,8 @@ function crearLetras(){
       var nombre=lista[turno[k]%lista.length];turno[k]++;
       mostrar(nombre);
       var r=el.getBoundingClientRect();
-      totes(r.left+r.width/2,r.top+r.height/2);
+      var px=r.left+r.width/2,py=r.top+r.height/2;
+      setTimeout(function(){totes(px,py);},30);
       ponerMusica();
     });
   });
