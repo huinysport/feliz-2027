@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>¡Feliz Año Nuevo!</title>
+<meta property="og:title" content="¡Feliz Año Nuevo 2027!">
+<meta property="og:description" content="Toca una letra y descubre tu nombre. Con cariño, Confecciones huinysport.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#05071a;color:#fff;font-family:'Poppins',system-ui,sans-serif;touch-action:manipulation}
+body{background:radial-gradient(ellipse at 50% 120%,#1b1f4d 0%,#0a0d2c 45%,#05071a 100%)}
+#stars,#fx{position:fixed;inset:0;width:100%;height:100%}
+#stars{pointer-events:none}
+#fx{z-index:1}
+.star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.7;animation:tw 3s infinite ease-in-out}
+@keyframes tw{0%,100%{opacity:.15}50%{opacity:.95}}
+#top{transition:opacity .3s;position:fixed;top:0;left:0;right:0;z-index:3;text-align:center;padding:calc(env(safe-area-inset-top) + 2px) 16px 0;pointer-events:none}
+#top h1{margin:0;font-family:'Great Vibes',cursive;font-weight:400;font-size:clamp(46px,13vw,88px);line-height:1.05;color:#fff;text-shadow:0 0 18px rgba(255,200,90,.6),0 0 40px rgba(255,150,40,.35)}
+#top .y{font-family:'Great Vibes',cursive;font-size:clamp(42px,12vw,72px);color:#ffcf5c;text-shadow:0 0 16px rgba(255,190,60,.7);line-height:1}
+#top .de{margin:8px 0 0;font-family:'Poppins',system-ui,sans-serif;font-weight:600;font-size:clamp(20px,6vw,30px);letter-spacing:.05em;line-height:1.2;color:#fff;text-shadow:0 0 12px rgba(120,140,255,.7)}
+.bub{position:fixed;left:0;top:0;z-index:2;width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Great Vibes',cursive;font-size:46px;line-height:1;color:#ffe7a3;cursor:pointer;user-select:none;-webkit-user-select:none;
+background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.35),rgba(255,200,90,.14) 55%,rgba(255,160,40,.08));border:1px solid rgba(255,214,120,.55);box-shadow:0 0 18px rgba(255,190,70,.35),inset 0 0 12px rgba(255,255,255,.12);will-change:transform;touch-action:manipulation}
+.bub:active{filter:brightness(1.8)}
+#nombre{position:fixed;left:0;right:0;top:50%;z-index:4;text-align:center;pointer-events:none;transform:translateY(-50%);padding:0 12px}
+#nombre .f{display:block;font-size:19px;letter-spacing:.16em;text-transform:uppercase;color:#ffe7a3;opacity:0;margin-bottom:2px}
+#nombre .n{display:block;font-family:'Great Vibes',cursive;font-size:clamp(68px,23vw,150px);line-height:1.05;color:#fff;opacity:0;text-shadow:0 0 22px rgba(255,200,90,.9),0 0 55px rgba(255,140,30,.6);word-break:break-word}
+#pie{position:fixed;bottom:0;left:0;right:0;z-index:3;text-align:center;padding:0 58px calc(env(safe-area-inset-bottom) + 3px);pointer-events:none}
+#pie .h{font-size:clamp(17px,5vw,24px);font-weight:600;color:#fff;margin-bottom:6px}
+#pie .c{font-size:16px;color:#ffe7a3}
+#pie .c b{display:block;font-weight:600;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#fff;margin-top:1px}
+#mus{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:5;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,214,120,.55);background:rgba(10,13,44,.7);color:#ffe7a3;font-size:19px;display:none;align-items:center;justify-content:center;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.star{animation:none}}
+</style>
+</head>
+<body>
+<div id="stars"></div>
+<canvas id="fx"></canvas>
+
+<div id="top">
+  <h1>¡Feliz Año Nuevo!</h1>
+  <div class="y">2027</div>
+  <p class="de" id="para">Para: Familia y amigos</p>
+</div>
+
+<div id="nombre"><span class="f">Feliz 2027</span><span class="n" id="nm"></span></div>
+
+<div id="pie">
+  <div class="h">Toca una letra y descubre tu nombre ✨</div>
+  <div class="c">Con cariño<b>Confecciones huinysport</b></div>
+</div>
+
+<audio id="musica" src="cancion.mp3" loop preload="auto"></audio>
+<button id="mus" type="button" aria-label="Música">🔊</button>
+
+<script>
+(function(){
+"use strict";
+
+// ====== NOMBRES DE LA FAMILIA (se agrupan solos por su inicial) ======
+var NOMBRES=["Roman","Carmen","Oswaldo","Nubia","Kate","Tornan","Gabriel","Patricia","Diego","Estiben","Nilsa","Rodrigo","Yelsin","Paola","Juliana","Sandra","Yerson","Santy","Lauren","Yeferson","Luz Dary","Jair","Nicolás","Samuel","Víctor","Vicky","Huiny","Kevin","Maye","Janeth","Custodio","Angie","Danitza","Yair","Floria","Johnson","Brandon","Sofía","Sarita","Feliz","Luz","Giovany","Henry","Carlos","Andrea","Liliana","Alejandra","Andrey","Samuelito","Gabriela"];
+
+function inicial(n){if(n.charAt(0).toUpperCase()==="Ñ")return "Ñ";return n.charAt(0).toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
+var grupos={}, orden=[];
+NOMBRES.forEach(function(n){var k=inicial(n);if(!grupos[k]){grupos[k]=[];orden.push(k);}grupos[k].push(n);});
+// abecedario completo, tengan o no nombres
+orden="ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split("");
+orden.forEach(function(k){if(!grupos[k])grupos[k]=[];});
+var turno={};
+
+// ====== Estrellas ======
+var st=document.getElementById("stars");
+for(var i=0;i<70;i++){var s=document.createElement("i");s.className="star";s.style.left=Math.random()*100+"%";s.style.top=Math.random()*100+"%";s.style.animationDelay=(Math.random()*3)+"s";var z=Math.random()<.2?3:2;s.style.width=s.style.height=z+"px";st.appendChild(s);}
+
+// ====== Destinatario por enlace: ...html#Maria ======
+var hash=decodeURIComponent((location.hash||"").replace("#","")).trim();
+if(hash){document.getElementById("para").textContent="Para: "+hash;}
+
+// ====== Fuegos artificiales ======
+var cv=document.getElementById("fx"),cx=cv.getContext("2d"),W=0,H=0,dpr=Math.min(window.devicePixelRatio||1,2);
+function size(){W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);}
+size();addEventListener("resize",size);
+var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+var parts=[],cohetes=[];
+var COLS=[[255,90,90],[255,200,70],[90,200,255],[170,120,255],[110,255,170],[255,130,210],[255,255,255]];
+function burst(x,y,n){
+  var c=COLS[(Math.random()*COLS.length)|0],c2=COLS[(Math.random()*COLS.length)|0];
+  n=n||(reduce?25:70);
+  for(var i=0;i<n;i++){
+    var a=Math.PI*2*i/n+Math.random()*.2,v=1.5+Math.random()*3.6,col=(i%3===0)?c2:c;
+    parts.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,d:.011+Math.random()*.012,c:col});
+  }
+}
+function lanzar(){
+  if(cohetes.length>3)return;
+  var x=W*(.15+Math.random()*.7),ty=H*(.15+Math.random()*.35);
+  cohetes.push({x:x,y:H,ty:ty,vy:-(5+Math.random()*2.5)});
+}
+function loop(){
+  cx.globalCompositeOperation="source-over";
+  cx.fillStyle="rgba(5,7,26,0.22)";cx.fillRect(0,0,W,H);
+  cx.globalCompositeOperation="lighter";
+  for(var i=cohetes.length-1;i>=0;i--){
+    var r=cohetes[i];r.y+=r.vy;r.vy*=.992;
+    cx.fillStyle="rgba(255,230,170,.95)";cx.fillRect(r.x-1,r.y,2,8);
+    if(r.y<=r.ty){burst(r.x,r.y);cohetes.splice(i,1);}
+  }
+  for(var j=parts.length-1;j>=0;j--){
+    var p=parts[j];p.x+=p.vx;p.y+=p.vy;p.vy+=.04;p.vx*=.985;p.vy*=.985;p.l-=p.d;
+    if(p.l<=0){parts.splice(j,1);continue;}
+    cx.fillStyle="rgba("+p.c[0]+","+p.c[1]+","+p.c[2]+","+p.l.toFixed(2)+")";
+    cx.beginPath();cx.arc(p.x,p.y,1.8,0,6.283);cx.fill();
+  }
+  requestAnimationFrame(loop);
+}
+loop();
+setInterval(lanzar,reduce?2600:1100);
+setTimeout(lanzar,200);
+
+// ====== Totes: sonido y estallidos en cadena ======
+var AC=window.AudioContext||window.webkitAudioContext,ac=null;
+function pum(cuando,fuerza){
+  if(!ac)return;
+  var dur=.09,len=(ac.sampleRate*dur)|0,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
+  for(var i=0;i<len;i++){d[i]=(Math.random()*2-1)*Math.pow(1-i/len,5);}
+  var src=ac.createBufferSource(),g=ac.createGain();
+  src.buffer=buf;src.playbackRate.value=.7+Math.random()*.8;g.gain.value=fuerza;
+  src.connect(g);g.connect(ac.destination);src.start(ac.currentTime+cuando);
+}
+function silbido(){
+  if(!ac)return;
+  var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+  o.frequency.setValueAtTime(500,t);o.frequency.exponentialRampToValueAtTime(2200,t+.4);
+  g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.42);
+  o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.45);
+}
+function estallar(x,y,ms,n,ancho){
+  setTimeout(function(){burst(x+(Math.random()-.5)*ancho,y+(Math.random()-.5)*ancho,reduce?10:n);},ms);
+}
+var tipo=0;
+function totes(x,y){
+  if(AC){if(!ac)ac=new AC();if(ac.state==="suspended")ac.resume();}
+  var i,q=tipo++%4;
+  if(q===0){ // traqueteo
+    for(i=0;i<(reduce?4:14);i++){pum(i*.07,.4+Math.random()*.5);estallar(x,y,i*70,18,130);}
+  }else if(q===1){ // silbador y bombazo
+    silbido();
+    for(i=0;i<5;i++){pum(.42+i*.012,1);}
+    estallar(W/2,H*.3,420,130,0);estallar(W/2,H*.3,480,90,60);
+  }else if(q===2){ // tres cañonazos
+    for(i=0;i<3;i++){pum(i*.3,1);pum(i*.3+.015,1);estallar(W*(.2+i*.3),H*(.3+Math.random()*.3),i*300,80,0);}
+  }else{ // chispitas
+    for(i=0;i<(reduce?8:30);i++){pum(i*.03+Math.random()*.02,.15+Math.random()*.25);estallar(x,y,i*30,10,240);}
+  }
+  if(navigator.vibrate)navigator.vibrate([40,30,30,30,60]);
+}
+
+// ====== Nombre en pantalla ======
+var nm=document.getElementById("nm"),fz=document.querySelector("#nombre .f"),anims=[],enCentro=false,tmo=null;
+function mostrar(texto){
+  nm.textContent=texto;
+  nm.style.display="inline-block";nm.style.fontSize="";
+  var libre=innerWidth-180,ancho=nm.offsetWidth*1.12,base=parseFloat(getComputedStyle(nm).fontSize);
+  if(ancho>libre){nm.style.fontSize=Math.floor(base*libre/ancho)+"px";}
+  enCentro=true;
+  clearTimeout(tmo);tmo=setTimeout(function(){enCentro=false;},2800);
+  anims.forEach(function(x){x.cancel();});
+  anims=[
+    nm.animate([{opacity:1,transform:"scale(.5)"},{opacity:1,transform:"scale(1)",offset:.35},{opacity:1,transform:"scale(1.1)",offset:.65},{opacity:0,transform:"scale(1.12)"}],{duration:2800,easing:"ease-out",fill:"both"}),
+    fz.animate([{opacity:1},{opacity:1,offset:.65},{opacity:0}],{duration:2800,fill:"both"})
+  ];
+}
+
+// ====== Música (solo si existe cancion.mp3 junto a esta página) ======
+var aud=document.getElementById("musica"),btn=document.getElementById("mus"),sonando=false,hayAudio=false;
+aud.addEventListener("canplay",function(){hayAudio=true;});
+aud.addEventListener("error",function(){hayAudio=false;btn.style.display="none";});
+function ponerMusica(){
+  if(sonando||!hayAudio)return;
+  var p=aud.play();
+  if(p&&p.then){p.then(function(){sonando=true;btn.style.display="flex";btn.textContent="🔊";}).catch(function(){});}
+}
+btn.addEventListener("click",function(e){
+  e.stopPropagation();
+  if(aud.paused){aud.play();btn.textContent="🔊";}else{aud.pause();btn.textContent="🔇";}
+});
+
+// ====== Letras flotando ======
+var burbujas=[],TAM=62;
+function crearLetras(){
+  orden.forEach(function(k){
+    var el=document.createElement("div");el.className="bub";el.textContent=k;el.setAttribute("role","button");el.setAttribute("aria-label","Letra "+k);
+    document.body.appendChild(el);
+    var yMin=Math.min(H*.30,230),yMax=H-130;
+    var b={el:el,x:10+Math.random()*(W-TAM-20),y:yMin+Math.random()*Math.max(60,(yMax-yMin-TAM)),vx:(Math.random()<.5?-1:1)*(.25+Math.random()*.45),vy:(Math.random()<.5?-1:1)*(.2+Math.random()*.4),ph:Math.random()*6.28,k:1};
+    burbujas.push(b);
+    el.addEventListener("pointerdown",function(ev){
+      ev.stopPropagation();ev.preventDefault();
+      var lista=grupos[k];turno[k]=(turno[k]||0);
+      var nombre=lista.length?lista[turno[k]%lista.length]:"¡Feliz Año!";turno[k]++;
+      mostrar(nombre);
+      var r=el.getBoundingClientRect();
+      var px=r.left+r.width/2,py=r.top+r.height/2;
+      setTimeout(function(){totes(px,py);},30);
+      ponerMusica();
+    });
+  });
+}
+function mover(t){
+  var n=burbujas.length,mitad=Math.ceil(n/2);
+  // las letras solo se mueven entre el encabezado y el pie
+  var T=document.getElementById("top").getBoundingClientRect().bottom+4;
+  var B=document.getElementById("pie").getBoundingClientRect().top-4;
+  var porCol=Math.ceil(mitad/2),alto=Math.min(60,(B-T)/porCol),k=Math.min(.68,(alto-2)/TAM),paso=TAM*k+1;
+  for(var i=0;i<n;i++){
+    var b=burbujas[i];
+    b.k+=((enCentro?k:1)-b.k)*.14;
+    if(enCentro){
+      var izq=i<mitad,j=izq?i:i-mitad,col=j%2,fila=Math.floor(j/2);
+      var cxx=izq?TAM*k/2+2+col*paso:W-TAM*k/2-2-col*paso;
+      var tx=cxx-TAM/2+Math.sin(t/500+b.ph)*2;
+      var ty=T+(B-T-porCol*alto)/2+alto*(fila+.5)-TAM/2;
+      b.x+=(tx-b.x)*.14;b.y+=(ty-b.y)*.14;
+    }else{
+      b.x+=b.vx;b.y+=b.vy;
+      if(b.x<4){b.vx=Math.abs(b.vx);b.x+=2;}
+      if(b.x>W-TAM-4){b.vx=-Math.abs(b.vx);b.x-=2;}
+      if(b.y<T){b.vy=Math.abs(b.vy);b.y=T;}
+      if(b.y>B-TAM){b.vy=-Math.abs(b.vy);b.y=B-TAM;}
+    }
+    b.el.style.transform="translate("+b.x.toFixed(1)+"px,"+b.y.toFixed(1)+"px) scale("+b.k.toFixed(3)+")";
+  }
+  requestAnimationFrame(mover);
+}
+crearLetras();requestAnimationFrame(mover);
+
+// ====== Toque en cualquier parte: fuegos ======
+document.addEventListener("pointerdown",function(e){
+  if(e.target&&e.target.id==="mus")return;
+  burst(e.clientX,e.clientY);ponerMusica();
+});
+})();
+</script>
+</body>
+</html>
