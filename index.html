@@ -34,6 +34,7 @@ background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.35),rgba(255,200,
 #pie .c b{display:block;font-weight:600;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#fff;margin-top:1px}
 #mus{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:5;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,214,120,.55);background:rgba(10,13,44,.7);color:#ffe7a3;font-size:19px;display:none;align-items:center;justify-content:center;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.star{animation:none}}
+#reloj{margin-top:6px;font-size:clamp(34px,11vw,60px);font-weight:600;line-height:1.1;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 0 16px rgba(255,190,60,.8)}
 </style>
 </head>
 <body>
@@ -44,6 +45,7 @@ background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.35),rgba(255,200,
   <h1>¡Feliz Año Nuevo!</h1>
   <div class="y">2027</div>
   <p class="de" id="para">Para mi familia en Suasti</p>
+  <div id="reloj">--:--:--</div>
 </div>
 
 <div id="nombre"><span class="f">Feliz 2027</span><span class="n" id="nm"></span></div>
@@ -157,6 +159,17 @@ function totes(x,y){
   }
   if(navigator.vibrate)navigator.vibrate([40,30,30,30,60]);
 }
+
+// ====== Cuenta regresiva a las 12 ======
+var meta=new Date(2027,0,1,0,0,0),reloj=document.getElementById("reloj"),faltaba=false;
+function dos(v){return (v<10?"0":"")+v;}
+function tic(){
+  var seg=Math.ceil((meta-new Date())/1000);
+  if(seg>0){faltaba=true;reloj.textContent=dos(Math.floor(seg/3600))+":"+dos(Math.floor(seg/60)%60)+":"+dos(seg%60);return;}
+  reloj.textContent="¡Feliz 2027!";
+  if(faltaba){faltaba=false;for(var i=0;i<6;i++){setTimeout(function(){totes(W*(.2+Math.random()*.6),H*(.25+Math.random()*.4));},i*900);}}
+}
+tic();setInterval(tic,250);
 
 // ====== Nombre en pantalla ======
 var nm=document.getElementById("nm"),fz=document.querySelector("#nombre .f"),anims=[],enCentro=false,tmo=null;
